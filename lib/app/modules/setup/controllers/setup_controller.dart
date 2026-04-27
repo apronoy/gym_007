@@ -2,6 +2,7 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:kenzeno/app/modules/home/service/home_service.dart';
 import 'package:kenzeno/app/modules/setup/service/service.dart';
 import 'package:kenzeno/app/res/colors/colors.dart';
@@ -157,6 +158,49 @@ class SetupController extends GetxController {
 
   void selectCoach(int coachId) {
     selectedCoachId.value = coachId;
+  }
+
+  Future<void> registerAndSelectCoach(Coach coach, String imagePath) async {
+    try {
+      isLoading(true);
+      final success = await _service.registerCoach(coach.id);
+      if (success) {
+        selectedCoachId.value = coach.id;
+        selectedTrainer.value = coach.name;
+        
+        // Save to storage for ChatView
+        final box = GetStorage();
+        box.write('coach_name', coach.name);
+        box.write('coach_behavior', coach.behavior);
+        box.write('coach_image', imagePath);
+        
+        toastification.show(
+          type: ToastificationType.success,
+          style: ToastificationStyle.fillColored,
+          primaryColor: AppColor.green16A34A,
+          foregroundColor: Colors.white,
+          title: Text(
+            "Coach Selected",
+            style: AppTextStyles.poppinsBold.copyWith(color: Colors.white),
+          ),
+          description: Text(
+            "${coach.name} is now your coach!",
+            style: AppTextStyles.poppinsRegular.copyWith(color: Colors.white),
+          ),
+          alignment: Alignment.topRight,
+          autoCloseDuration: const Duration(seconds: 4),
+          borderRadius: BorderRadius.circular(12),
+          showProgressBar: true,
+        );
+
+        // Optionally navigate or wait for user to click next
+        await _service.completeSetup();
+      }
+    } catch (e) {
+      print("Error registering coach: $e");
+    } finally {
+      isLoading(false);
+    }
   }
 
   bool isSelected(int coachId) => selectedCoachId.value == coachId;

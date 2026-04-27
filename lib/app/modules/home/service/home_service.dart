@@ -11,6 +11,7 @@ import '../../workout/model/workoutmodel.dart';
 import '../models/activity_model.dart';
 import '../models/app_notification.dart';
 import '../models/article.dart';
+import '../../setting/model/favourite_model.dart';
 import '../models/challenge_model.dart';
 import '../models/fittracker_model.dart';
 import '../models/trackprogress.dart';
@@ -46,7 +47,7 @@ class HomeService extends GetxService {
       url,
       headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
     );
-
+    print("The image is network : ${response.body}");
     if (response.statusCode == 200) {
       final Map<String, dynamic> data = jsonDecode(response.body);
       return Article.fromJson(data);
@@ -347,9 +348,9 @@ class HomeService extends GetxService {
 
   Future<Map<String, List<dynamic>>> search(String query) async {
     final token = box.read("loginToken");
-    final uri = Uri.parse("${AppConstants.baseUrl}/utils/search/").replace(
-      queryParameters: {'q': query},
-    );
+    final uri = Uri.parse(
+      "${AppConstants.baseUrl}/utils/search/",
+    ).replace(queryParameters: {'q': query});
 
     final response = await http.get(
       uri,
@@ -390,17 +391,31 @@ class HomeService extends GetxService {
           "Content-Type": "application/json",
           "Accept": "application/json",
         },
-        body: jsonEncode({
-          "content_type": contentType,
-          "object_id": objectId,
-        }),
+        body: jsonEncode({"content_type": contentType, "object_id": objectId}),
       );
-print(response.statusCode);
-print(response.body);
+      print(" This is the response of : ${response.statusCode}");
+      print(response.body);
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       print("Toggle favorite service error: $e");
       return false;
     }
+  }
+
+  Future<List<FavoriteItem>> fetchFavorites() async {
+    final token = box.read("loginToken");
+    if (token == null) return [];
+
+    final url = Uri.parse("${AppConstants.baseUrl}/utils/favorites/");
+    final response = await http.get(
+      url,
+      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
+    );
+
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(utf8.decode(response.bodyBytes));
+      return data.map((json) => FavoriteItem.fromJson(json)).toList();
+    }
+    return [];
   }
 }

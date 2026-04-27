@@ -3,6 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:kenzeno/app/modules/setting/controller/profilecontroller.dart';
+import 'package:kenzeno/app/modules/setup/controllers/setup_controller.dart';
+import 'package:kenzeno/app/res/assets/asset.dart';
 import '../service/chat_service.dart';
 import 'package:toastification/toastification.dart';
 import 'package:kenzeno/app/res/fonts/textstyle.dart';
@@ -22,12 +26,55 @@ class ChatController extends GetxController {
   var messages = <Message>[].obs;
   var isLoading = false.obs;
 
+  var coachName = 'Salma'.obs;
+  var coachTagline = "I'm Here To Assist You".obs;
+  var coachImage = ''.obs;
+
   final TextEditingController textController = TextEditingController();
 
   @override
   void onInit() {
     super.onInit();
+    loadCoachInfo();
     loadConversation();
+  }
+
+  void loadCoachInfo() {
+    final box = GetStorage();
+    
+    // 1. Try to get from Profile and Setup Controllers (Server Truth)
+    String? name;
+    String? behavior;
+    String? image;
+
+    try {
+      if (Get.isRegistered<ProfileController>() && Get.isRegistered<SetupController>()) {
+        final profile = Get.find<ProfileController>().profile.value;
+        final setup = Get.find<SetupController>();
+        
+        if (profile.coachType != null) {
+          final coach = setup.coaches.firstWhereOrNull((c) => c.id == profile.coachType);
+          if (coach != null) {
+            name = coach.name;
+            behavior = coach.behavior;
+            image = switch (coach.id) {
+              1 => ImageAssets.img_11,
+              2 => ImageAssets.img_12,
+              3 => ImageAssets.img_13,
+              4 => ImageAssets.img_14,
+              _ => ImageAssets.img_11,
+            };
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching coach from controllers: $e");
+    }
+
+    // 2. Fallback to GetStorage (Local Selection)
+    coachName.value = name ?? box.read('coach_name') ?? 'Salma';
+    coachTagline.value = behavior ?? box.read('coach_behavior') ?? "I'm Here To Assist You";
+    coachImage.value = image ?? box.read('coach_image') ?? ImageAssets.img_12;
   }
 
   Future<void> loadConversation() async {

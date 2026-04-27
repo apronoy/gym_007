@@ -11,6 +11,7 @@ import '../../chat/views/chat.dart';
 import '../../setting/views/more.dart';
 import '../../workout/views/workout.dart';
 import '../controllers/navcontroller.dart';
+import '../controllers/calender_controller.dart';
 import '../../home/views/home.dart';
 
 class Navbar extends StatelessWidget {
@@ -61,7 +62,14 @@ class Navbar extends StatelessWidget {
               final double bottomPadding = isAddNew ? 12.h : 0.h;
 
               return GestureDetector(
-                onTap: () => controller.currentIndex.value = index,
+                onTap: () {
+                  controller.currentIndex.value = index;
+                  // If switching to Calender/Gallery tab, refresh its data
+                  if (index == 1 && Get.isRegistered<GalleryController>()) {
+                    Get.find<GalleryController>().fetchGalleryDashboard();
+                    Get.find<GalleryController>().fetchGalleryImages();
+                  }
+                },
                 child: SizedBox(
                   width: 60.w,
                   height: 60.h,

@@ -24,7 +24,7 @@ class Article {
       id: json['id'] as int,
       title: json['title'] as String,
       content: json['content'] as String,
-      mediaUrl: json['media_url'] as String?, // nullable
+      mediaUrl: json['image'] as String?, // nullable
       category: json['category'] as String,
       createdBy: json['created_by'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -37,7 +37,7 @@ class Article {
       'id': id,
       'title': title,
       'content': content,
-      'media_url': mediaUrl,
+      'image': mediaUrl,
       'category': category,
       'created_by': createdBy,
       'created_at': createdAt.toIso8601String(),

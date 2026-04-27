@@ -27,6 +27,7 @@ import 'package:toastification/toastification.dart';
 
 import '../../home/controllers/homecontroller.dart';
 import '../../home/controllers/navcontroller.dart';
+import '../../home/controllers/searchcontroller.dart';
 import '../../setting/controller/profilecontroller.dart';
 import '../../workout/controllers/workoutcontroller.dart';
 import '../../setup/controllers/setup_controller.dart';
@@ -59,7 +60,10 @@ class Authcontroller extends GetxController {
   void onInit() async {
     super.onInit();
     await _authProvider.refreshAccessToken();
-    print(Icons.headphones);
+    
+    // Refresh all data once we have a valid token
+    refreshAllData();
+
     final savedEmail = storage.read<String>('email');
     final savedPassword = storage.read<String>('password');
     if (savedEmail != null && savedPassword != null) {
@@ -67,7 +71,6 @@ class Authcontroller extends GetxController {
       passwordController.text = savedPassword;
       ischecked.value = true;
     }
-    print("hello");
   }
 
   void _validateInputs({required bool isLogin}) {
@@ -236,6 +239,8 @@ class Authcontroller extends GetxController {
           storage.remove('email');
           storage.remove('password');
         }
+        // Always store for gallery session check
+        storage.write('session_password', user.password);
         toastification.show(
           type: ToastificationType.success,
           style: ToastificationStyle.fillColored,
@@ -627,6 +632,18 @@ class Authcontroller extends GetxController {
     }
   }
 
+  Future<bool> passwordResetConfirm({
+    required String email,
+    required String otp,
+    required String newPassword,
+  }) async {
+    return await _authProvider.passwordResetConfirm(
+      email: email,
+      otp: otp,
+      newPassword: newPassword,
+    );
+  }
+
   void refreshAllData() {
     try {
       // 1. Profile Data
@@ -670,6 +687,11 @@ class Authcontroller extends GetxController {
       if (Get.isRegistered<NutritionController>()) {
         Get.find<NutritionController>().fetchNutritionData();
       }
+
+      // 9. Search
+      if (Get.isRegistered<SearchController2>()) {
+        Get.find<SearchController2>().performSearch("");
+      }
     } catch (e) {
       print("Error refreshing data: $e");
     }
@@ -679,6 +701,7 @@ class Authcontroller extends GetxController {
     try {
       // 1. Clear Token
       storage.remove('loginToken');
+    storage.remove('session_password');
       storage.remove('refreshToken');
 
       // 2. Clear other controllers data

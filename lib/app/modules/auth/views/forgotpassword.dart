@@ -107,6 +107,10 @@ class ForgotPassword extends StatelessWidget {
                   CustomButton(
                     onPress: () async {
                       // Placeholder logic: Navigate to the OTP screen
+
+                      if (!controller.isLoadingresend.value) {
+                        controller.resendOtp();
+                      }
                       Get.to(
                         OtpVerification(
                           email: controller.emailController.text,

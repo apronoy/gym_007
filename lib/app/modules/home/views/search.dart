@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:kenzeno/app/modules/home/controllers/searchcontroller.dart';
 import 'package:kenzeno/app/modules/workout/controllers/workoutcontroller.dart';
@@ -115,15 +114,17 @@ class SearchScreen extends StatelessWidget {
             color: AppColor.purple9662F1,
             size: 24.sp,
           ),
-          suffixIcon: Obx(() => controller.searchBarText.value.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear, color: Colors.white),
-                  onPressed: () {
-                    controller.searchController.clear();
-                    controller.performSearch("");
-                  },
-                )
-              : const SizedBox.shrink()),
+          suffixIcon: Obx(
+            () => controller.searchBarText.value.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear, color: Colors.white),
+                    onPressed: () {
+                      controller.searchController.clear();
+                      controller.performSearch("");
+                    },
+                  )
+                : const SizedBox.shrink(),
+          ),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 12.h),
         ),
@@ -203,29 +204,32 @@ class SearchScreen extends StatelessWidget {
               ),
             ),
           ),
-          ...workouts.map((workout) => TrainingCardWidget(
-                title: workout.name,
-                duration: workout.estimatedDuration,
-                calories: workout.estimatedCalories,
-                exercises: "${workout.exerciseCount} Exercises",
-                imagePath: (workout.image != null && workout.image!.isNotEmpty)
-                    ? workout.image!
-                    : ImageAssets.img_1,
-                type: 'workout', // Changed from 'video' to match API or keep as per UI needs
-                isVideo: false,
-                isFavorite: workout.isFavorite,
-                onFavoriteToggle: () => controller.toggleFavorite(
-                  contentType: 'workoutvideo',
-                  id: workout.id,
-                ),
-                onTap: () {
-                  workoutController.selectedWorkoutDetail.value = workout;
-                  Get.to(
-                    () => const WorkoutDetailsScreen(),
-                    transition: Transition.rightToLeft,
-                  );
-                },
-              )),
+          ...workouts.map(
+            (workout) => TrainingCardWidget(
+              title: workout.name,
+              duration: workout.estimatedDuration,
+              calories: workout.estimatedCalories,
+              exercises: "${workout.exerciseCount} Exercises",
+              imagePath: (workout.image != null && workout.image!.isNotEmpty)
+                  ? workout.image!
+                  : ImageAssets.img_1,
+              type:
+                  'workout', // Changed from 'video' to match API or keep as per UI needs
+              isVideo: false,
+              isFavorite: workout.isFavorite,
+              onFavoriteToggle: () => controller.toggleFavorite(
+                contentType: 'workoutvideo',
+                id: workout.id,
+              ),
+              onTap: () {
+                workoutController.selectedWorkoutDetail.value = workout;
+                Get.to(
+                  () => const WorkoutDetailsScreen(),
+                  transition: Transition.rightToLeft,
+                );
+              },
+            ),
+          ),
         ],
         if (articles.isNotEmpty) ...[
           Padding(
@@ -238,25 +242,28 @@ class SearchScreen extends StatelessWidget {
               ),
             ),
           ),
-          ...articles.map((article) => TrainingCardWidget(
-                title: article.title,
-                subtitle: article.content,
-                imagePath: (article.mediaUrl != null && article.mediaUrl!.isNotEmpty)
-                    ? article.mediaUrl!
-                    : ImageAssets.img_1,
-                type: 'article',
-                isFavorite: article.isFavorite,
-                onFavoriteToggle: () => controller.toggleFavorite(
-                  contentType: 'article',
-                  id: article.id,
-                ),
-                onTap: () {
-                  // Navigation to article details if available
-                },
-                duration: '',
-                calories: '',
-                exercises: '',
-              )),
+          ...articles.map(
+            (article) => TrainingCardWidget(
+              title: article.title,
+              subtitle: article.content,
+              imagePath:
+                  (article.mediaUrl != null && article.mediaUrl!.isNotEmpty)
+                  ? article.mediaUrl!
+                  : ImageAssets.img_1,
+              type: 'article',
+              isFavorite: article.isFavorite,
+              onFavoriteToggle: () => controller.toggleFavorite(
+                contentType: 'article',
+                id: article.id,
+              ),
+              onTap: () {
+                // Navigation to article details if available
+              },
+              duration: '',
+              calories: '',
+              exercises: '',
+            ),
+          ),
         ],
         SizedBox(height: 50.h),
       ],

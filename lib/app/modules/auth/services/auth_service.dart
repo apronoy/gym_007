@@ -206,4 +206,34 @@ class AuthProvider {
     print('Set password failed: ${response.body}');
     return false;
   }
+
+  // password reset confirm
+  Future<bool> passwordResetConfirm({
+    required String email,
+    required String otp,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/accounts/password-reset-confirm/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          "email": email,
+          "otp": otp,
+          "new_password": newPassword,
+        }),
+      );
+
+      print("Password reset confirm status: ${response.statusCode}");
+      print("Password reset confirm response: ${response.body}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      print('Password reset confirm error: $e');
+      return false;
+    }
+  }
 }

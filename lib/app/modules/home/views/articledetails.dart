@@ -6,7 +6,8 @@ import '../../../res/colors/colors.dart';
 import '../../../res/fonts/textstyle.dart';
 import '../../../res/assets/asset.dart';
 import '../../../widgets/backbutton_widget.dart';
-import '../controllers/homecontroller.dart'; // ← Only this import added
+import '../controllers/homecontroller.dart';
+import '../models/article.dart';
 
 class ArticleDetailPage extends StatelessWidget {
   const ArticleDetailPage({super.key});
@@ -47,7 +48,7 @@ class ArticleDetailPage extends StatelessWidget {
 
         return CustomScrollView(
           slivers: [
-            _buildSliverAppBar(context, art.title, publishDate, art.mediaUrl),
+            _buildSliverAppBar(context, art, publishDate, controller),
             SliverList(
               delegate: SliverChildListDelegate([
                 _buildArticleDetails(art.content),
@@ -65,9 +66,9 @@ class ArticleDetailPage extends StatelessWidget {
   // ← Your EXACT SliverAppBar (only data changed to dynamic)
   Widget _buildSliverAppBar(
     BuildContext context,
-    String title,
+    Article art,
     String publishDate,
-    String? mediaUrl,
+    HomeController controller,
   ) {
     return SliverAppBar(
       automaticallyImplyLeading: false,
@@ -84,7 +85,7 @@ class ArticleDetailPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              title,
+              art.title,
               style: AppTextStyles.poppinsBold.copyWith(
                 color: Colors.white,
                 fontSize: 16.sp,
@@ -125,7 +126,7 @@ class ArticleDetailPage extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(left: 20.w, right: 20.w),
               child: Text(
-                title,
+                art.title,
                 style: AppTextStyles.poppinsBold.copyWith(
                   color: Colors.white,
                   fontSize: 22.sp,
@@ -163,9 +164,9 @@ class ArticleDetailPage extends StatelessWidget {
                   color: AppColor.customPurple,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20.r),
-                    child: mediaUrl != null
+                    child: art.mediaUrl != null
                         ? Image.network(
-                            mediaUrl,
+                            art.mediaUrl!,
                             height: 250.h,
                             width: double.infinity,
                             fit: BoxFit.cover,
@@ -187,11 +188,19 @@ class ArticleDetailPage extends StatelessWidget {
                 Positioned(
                   top: 15.h,
                   right: 15.w,
-                  child: SvgPicture.asset(
-                    ImageAssets.svg33,
-                    height: 30.r,
-                    width: 30.r,
-                    color: Colors.white,
+                  child: GestureDetector(
+                    onTap: () => controller.toggleFavorite(
+                      contentType: 'article',
+                      id: art.id,
+                    ),
+                    child: SvgPicture.asset(
+                      ImageAssets.svg33,
+                      height: 30.r,
+                      width: 30.r,
+                      color: art.isFavorite
+                          ? AppColor.customPurple
+                          : Colors.white,
+                    ),
                   ),
                 ),
               ],

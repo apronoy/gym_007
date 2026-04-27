@@ -43,8 +43,13 @@ class ArticlePage extends StatelessWidget {
             return TrainingCardWidget(
               title: article.title,
               subtitle: article.category,
-              imagePath: article.mediaUrl ?? ImageAssets.img_3,
+              imagePath: article.mediaUrl ?? ImageAssets.img_4,
               type: 'article',
+              isFavorite: article.isFavorite,
+              onFavoriteToggle: () => controller.toggleFavorite(
+                contentType: 'article',
+                id: article.id,
+              ),
               duration: '0 min',
               calories: '0 kcal',
               exercises: '0 exercises',

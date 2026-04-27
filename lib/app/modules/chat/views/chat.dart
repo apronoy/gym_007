@@ -125,9 +125,6 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   static const String _tag = 'chat_screen';
-  static const String assistantName = 'Salma';
-  static const String assistantTagline = "I'm Here To Assist You";
-  static const String assistantImagePath = ImageAssets.img_12;
 
   late ChatController controller;
 
@@ -153,36 +150,38 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: AppColor.black111214,
         surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        title: Row(
-          children: [
-            SizedBox(width: 10.w),
-            CircleAvatar(
-              radius: 20.r,
-              backgroundImage: const AssetImage(assistantImagePath),
-              backgroundColor: AppColor.customPurple,
-            ),
-            SizedBox(width: 10.w),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        title: Obx(() => Row(
               children: [
-                Text(
-                  assistantName,
-                  style: AppTextStyles.poppinsBold.copyWith(
-                    color: AppColor.white,
-                    fontSize: 18.sp,
-                  ),
+                SizedBox(width: 10.w),
+                CircleAvatar(
+                  radius: 20.r,
+                  backgroundImage: controller.coachImage.value.isNotEmpty
+                      ? AssetImage(controller.coachImage.value)
+                      : const AssetImage(ImageAssets.img_12),
+                  backgroundColor: AppColor.customPurple,
                 ),
-                Text(
-                  assistantTagline,
-                  style: AppTextStyles.poppinsRegular.copyWith(
-                    color: AppColor.gray9CA3AF,
-                    fontSize: 12.sp,
-                  ),
+                SizedBox(width: 10.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      controller.coachName.value,
+                      style: AppTextStyles.poppinsBold.copyWith(
+                        color: AppColor.white,
+                        fontSize: 18.sp,
+                      ),
+                    ),
+                    Text(
+                      controller.coachTagline.value,
+                      style: AppTextStyles.poppinsRegular.copyWith(
+                        color: AppColor.gray9CA3AF,
+                        fontSize: 12.sp,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
-        ),
+            )),
       ),
       body: Column(
         children: [
@@ -205,14 +204,16 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemCount: controller.messages.length,
                     itemBuilder: (context, index) {
                       final message = controller.messages[index];
-                      return MessageBubble(
-                        message: message,
-                        assistantImagePath: assistantImagePath,
-                      );
+                      return Obx(() => MessageBubble(
+                            message: message,
+                            assistantImagePath:
+                                controller.coachImage.value.isNotEmpty
+                                    ? controller.coachImage.value
+                                    : ImageAssets.img_12,
+                          ));
                     },
                   );
                 }),
-
                 Obx(() {
                   if (controller.isLoading.value &&
                       controller.messages.isNotEmpty) {
@@ -224,9 +225,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         children: [
                           CircleAvatar(
                             radius: 16.r,
-                            backgroundImage: const AssetImage(
-                              assistantImagePath,
-                            ),
+                            backgroundImage:
+                                controller.coachImage.value.isNotEmpty
+                                    ? AssetImage(controller.coachImage.value)
+                                    : const AssetImage(ImageAssets.img_12),
                             backgroundColor: AppColor.customPurple,
                           ),
                           SizedBox(width: 10.w),
@@ -285,8 +287,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             SizedBox(width: 10.w),
             GestureDetector(
-              onTap:
-                  controller.isLoading.value ? null : controller.sendMessage,
+              onTap: controller.isLoading.value ? null : controller.sendMessage,
               child: Container(
                 width: 50.w,
                 height: 50.w,

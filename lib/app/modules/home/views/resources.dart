@@ -17,45 +17,45 @@ class ResourcesTabScreen extends StatelessWidget {
         appBar: AppBar(
           leading: const BackButtonBox(),
           title: Text(
-            'Resources',
+            'Articles & Tips',
             style: AppTextStyles.poppinsBold.copyWith(
               color: AppColor.white,
               fontSize: 20.sp,
             ),
           ),
           centerTitle: true,
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(55.h),
-            child: Center(
-              // ✅ centers the TabBar
-              child: Container(
-                margin: EdgeInsets.only(bottom: 10.h),
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(50.r),
-                ),
-                child: TabBar(
-                  // ✅ allows tabs to take minimal width
-                  dividerColor: Colors.transparent,
-                  indicator: BoxDecoration(
-                    color: AppColor.customPurple, // active tab color
-                    borderRadius: BorderRadius.circular(50.r),
-                  ),
-                  unselectedLabelColor: AppColor.customPurple,
-                  labelColor: Colors.white,
-                  indicatorColor: Colors.transparent,
-                  labelPadding: EdgeInsets.symmetric(horizontal: 2.w),
-                  tabs: [
-                    _buildTab('Workout Videos'),
-                    _buildTab('Articles & Tips'),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          // bottom: PreferredSize(
+          //   preferredSize: Size.fromHeight(55.h),
+          //   child: Center(
+          //     // ✅ centers the TabBar
+          //     child: Container(
+          //       margin: EdgeInsets.only(bottom: 10.h),
+          //       padding: EdgeInsets.symmetric(horizontal: 10.w),
+          //       decoration: BoxDecoration(
+          //         color: Colors.transparent,
+          //         borderRadius: BorderRadius.circular(50.r),
+          //       ),
+          //       child: TabBar(
+          //         // ✅ allows tabs to take minimal width
+          //         dividerColor: Colors.transparent,
+          //         indicator: BoxDecoration(
+          //           color: AppColor.customPurple, // active tab color
+          //           borderRadius: BorderRadius.circular(50.r),
+          //         ),
+          //         unselectedLabelColor: AppColor.customPurple,
+          //         labelColor: Colors.white,
+          //         indicatorColor: Colors.transparent,
+          //         labelPadding: EdgeInsets.symmetric(horizontal: 2.w),
+          //         tabs: [
+          //           // _buildTab('Workout Videos'),
+          //           _buildTab('Articles & Tips'),
+          //         ],
+          //       ),
+          //     ),
+          //   ),
+          // ),
         ),
-        body: const TabBarView(children: [WorkoutvideoPage(), ArticlePage()]),
+        body: const TabBarView(children: [ArticlePage()]),
       ),
     );
   }

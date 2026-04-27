@@ -100,7 +100,31 @@ class HomeController extends GetxController {
     try {
       isLoading(true);
       final fetchedArticles = await _service.fetchArticles();
-      articles.assignAll(fetchedArticles);
+
+      // Sync with favorites to be 100% sure after restart
+      final favorites = await _service.fetchFavorites();
+      final faveArticleIds = favorites
+          .where((f) => f.type == 'article')
+          .map((f) => f.object.id)
+          .toSet();
+
+      final syncedArticles = fetchedArticles.map((article) {
+        if (faveArticleIds.contains(article.id)) {
+          return Article(
+            id: article.id,
+            title: article.title,
+            content: article.content,
+            mediaUrl: article.mediaUrl,
+            category: article.category,
+            createdBy: article.createdBy,
+            createdAt: article.createdAt,
+            isFavorite: true,
+          );
+        }
+        return article;
+      }).toList();
+
+      articles.assignAll(syncedArticles);
     } catch (e) {
       print("Error fetching articles: $e");
     } finally {
@@ -243,7 +267,33 @@ class HomeController extends GetxController {
     try {
       isLoading(true);
       final workouts = await _service.fetchRecommendedWorkouts();
-      recommendedWorkouts.assignAll(workouts);
+
+      // Sync with favorites to be 100% sure after restart
+      final favorites = await _service.fetchFavorites();
+      final faveWorkoutIds = favorites
+          .where((f) => f.type == 'userworkout' || f.type == 'workout')
+          .map((f) => f.object.id)
+          .toSet();
+
+      final syncedWorkouts = workouts.map((workout) {
+        if (faveWorkoutIds.contains(workout.id)) {
+          return Workout(
+            id: workout.id,
+            name: workout.name,
+            description: workout.description,
+            image: workout.image,
+            estimatedDuration: workout.estimatedDuration,
+            estimatedCalories: workout.estimatedCalories,
+            exerciseCount: workout.exerciseCount,
+            difficulty: workout.difficulty,
+            isFavorite: true,
+            exercises: workout.exercises,
+          );
+        }
+        return workout;
+      }).toList();
+
+      recommendedWorkouts.assignAll(syncedWorkouts);
     } catch (e) {
       toastification.show(
         type: ToastificationType.error,
@@ -281,6 +331,7 @@ class HomeController extends GetxController {
 
       if (success) {
         if (contentType == 'article') {
+          // Update articles list
           final index = articles.indexWhere((a) => a.id == id);
           if (index != -1) {
             final article = articles[index];
@@ -288,14 +339,31 @@ class HomeController extends GetxController {
               id: article.id,
               title: article.title,
               content: article.content,
-              mediaUrl: article.mediaUrl, // Article model uses mediaUrl
+              mediaUrl: article.mediaUrl,
               category: article.category,
               createdBy: article.createdBy,
               createdAt: article.createdAt,
               isFavorite: !article.isFavorite,
             );
+            articles.refresh();
           }
-        } else if (contentType == 'workout') {
+
+          // Also update selectedArticle if it matches
+          if (selectedArticle.value?.id == id) {
+            final article = selectedArticle.value!;
+            selectedArticle.value = Article(
+              id: article.id,
+              title: article.title,
+              content: article.content,
+              mediaUrl: article.mediaUrl,
+              category: article.category,
+              createdBy: article.createdBy,
+              createdAt: article.createdAt,
+              isFavorite: !article.isFavorite,
+            );
+            selectedArticle.refresh();
+          }
+        } else if (contentType == 'workout' || contentType == 'userworkout') {
           final index = recommendedWorkouts.indexWhere((w) => w.id == id);
           if (index != -1) {
             final workout = recommendedWorkouts[index];
@@ -311,6 +379,7 @@ class HomeController extends GetxController {
               isFavorite: !workout.isFavorite,
               exercises: workout.exercises,
             );
+            recommendedWorkouts.refresh();
           }
         }
       }

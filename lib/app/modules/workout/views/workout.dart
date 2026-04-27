@@ -18,6 +18,8 @@ import '../controllers/workoutcontroller.dart';
 
 class Workout extends StatelessWidget {
   final SearchController controller = Get.find();
+  final WorkoutController workoutCon = Get.find();
+
   Workout({super.key});
 
   Widget _buildTabBar(WorkoutController controller) {
@@ -173,10 +175,31 @@ class Workout extends StatelessWidget {
                     SizedBox(height: 20.h),
 
                     // 3. Sub-Cards (exactly your original layout)
-                    ...sectionWorkouts.map(
-                      (workout) => TrainingCardWidget(
+                    ...sectionWorkouts.map((workout) {
+                      final duration =
+                          int.tryParse(
+                            workout.estimatedDuration.toString().replaceAll(
+                              RegExp(r'[^0-9]'),
+                              '',
+                            ),
+                          ) ??
+                          0;
+                      final excersizecount =
+                          int.tryParse(workout.exerciseCount.toString()) ?? 0;
+                      final durationperExersise = excersizecount > 0
+                          ? (duration / excersizecount).round()
+                          : 0;
+
+                      print(
+                        "this is duration per exercise: $durationperExersise",
+                      );
+                      print(
+                        "this is duration per exercise: ${workout.estimatedDuration}",
+                      );
+
+                      return TrainingCardWidget(
                         title: workout.name,
-                        duration: workout.estimatedDuration,
+                        duration: "$durationperExersise min",
                         calories: workout.estimatedCalories,
                         exercises: "${workout.exerciseCount} Exercises",
                         imagePath:
@@ -186,13 +209,13 @@ class Workout extends StatelessWidget {
                         type: 'Workout',
                         isFavorite: workout.isFavorite,
                         onFavoriteToggle: () => searchController.toggleFavorite(
-                          contentType: 'workoutvideo',
+                          contentType: 'userworkout',
                           id: workout.id,
                         ),
                         isVideo: false,
                         onTap: () => controller.loadWorkoutDetail(workout.id),
-                      ),
-                    ),
+                      );
+                    }),
 
                     SizedBox(height: 100.h),
                   ],

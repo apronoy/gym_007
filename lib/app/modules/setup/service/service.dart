@@ -163,6 +163,31 @@ class SetupService extends GetxService {
     }
   }
 
+  Future<bool> registerCoach(int coachId) async {
+    final token = box.read("loginToken");
+    if (token == null) return false;
+
+    try {
+      final response = await http.post(
+        Uri.parse("${AppConstants.baseUrl}/accounts/coaches/"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: jsonEncode({"coach_id": coachId}),
+      );
+
+      print("Register Coach status: ${response.statusCode}");
+      print("Register Coach response: ${response.body}");
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      print("Register Coach error: $e");
+      return false;
+    }
+  }
+
   Future<List<Coach>> fetchCoaches() async {
     final token = box.read("loginToken");
     if (token == null) throw Exception("Not logged in");

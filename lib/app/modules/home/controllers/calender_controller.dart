@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
@@ -25,6 +26,7 @@ class GalleryController extends GetxController {
   var dashboardData = Rxn<GalleryDashboardResponse>();
   var currentMonth = DateTime.now().obs;
   var galleryImages = <GalleryImage>[].obs;
+  var isGalleryUnlocked = false.obs; // Gallery lock state
 
   // Image Picker
   final ImagePicker _picker = ImagePicker();
@@ -238,5 +240,14 @@ class GalleryController extends GetxController {
       case ProgressType.back:
         return AppColor.cyan06B6D4;
     }
+  }
+
+  bool verifyPassword(String password) {
+    final storedPassword = GetStorage().read<String>('session_password');
+    if (storedPassword != null && storedPassword == password) {
+      isGalleryUnlocked.value = true;
+      return true;
+    }
+    return false;
   }
 }

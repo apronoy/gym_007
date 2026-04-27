@@ -4,43 +4,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../subscription/views/subscription.dart';
 import '../controllers/setup_controller.dart';
-import '../service/service.dart';
+import '../models/coach_model.dart'; // import added
 
 class TrainerCard extends StatelessWidget {
+  final Coach coach;
   final String imagePath;
-  final String name;
-  final String subtitle;
   final SetupController controller = Get.find();
 
   TrainerCard({
     Key? key,
+    required this.coach,
     required this.imagePath,
-    required this.name,
-    required this.subtitle,
   }) : super(key: key);
-
-  // This map matches your dummy data to backend IDs
-  final Map<String, int> coachNameToId = {
-    'John': 1,
-    'Emma': 2,
-    'Alex': 3,
-    'Sophia': 4,
-  };
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      bool isSelected = controller.selectedTrainer.value == name;
+      bool isSelected = controller.selectedCoachId.value == coach.id;
 
       return GestureDetector(
         onTap: () async {
-          controller.selectTrainer(name); // saves the name (already working)
-          // NEW LINE — saves the ID for backend
-          controller.selectedCoachId.value = coachNameToId[name] ?? 1;
-          final setupService = Get.find<SetupService>();
-          final success = await setupService.completeSetup();
+          await controller.registerAndSelectCoach(coach, imagePath);
         },
         child: Container(
           width: 360.w,
@@ -73,7 +58,7 @@ class TrainerCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      name,
+                      coach.name, // fixed
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16.sp,
@@ -82,7 +67,7 @@ class TrainerCard extends StatelessWidget {
                     ),
                     SizedBox(height: 5.h),
                     Text(
-                      subtitle,
+                      coach.behavior, // fixed
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.8),

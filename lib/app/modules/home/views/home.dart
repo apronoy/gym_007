@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:kenzeno/app/modules/home/views/articledetails.dart';
 
 import 'package:kenzeno/app/modules/home/views/communitypage.dart';
 import 'package:kenzeno/app/modules/home/views/dailychallenge.dart';
@@ -14,7 +15,7 @@ import 'package:kenzeno/app/modules/home/views/search.dart';
 import 'package:kenzeno/app/modules/nutrition/views/mealoverall.dart';
 import 'package:kenzeno/app/modules/setting/views/profile.dart';
 import 'package:kenzeno/app/modules/subscription/views/subscription.dart';
-import 'package:kenzeno/app/modules/workout/views/excercisedetails.dart';
+import 'package:kenzeno/app/modules/workout/controllers/workoutcontroller.dart';
 import 'package:kenzeno/app/res/assets/asset.dart';
 import '../../../res/colors/colors.dart';
 import '../../../res/fonts/textstyle.dart';
@@ -67,10 +68,6 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (profileController.profile.value == null) {
-      profileController.fetchProfile();
-    }
-
     return Scaffold(
       backgroundColor: AppColor.black111214,
       appBar: AppBar(
@@ -479,13 +476,13 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             SizedBox(height: 10.h),
-            Text(
-              '53 min',
-              style: AppTextStyles.poppinsBold.copyWith(
-                fontSize: 48.sp,
-                color: Colors.white,
-              ),
-            ),
+            // Text(
+            //   '53 min',
+            //   style: AppTextStyles.poppinsBold.copyWith(
+            //     fontSize: 48.sp,
+            //     color: Colors.white,
+            //   ),
+            // ),
             Text(
               'Chest, Shoulders, Core',
               style: AppTextStyles.poppinsRegular.copyWith(
@@ -607,6 +604,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildRecommendationsSection() {
+    final WorkoutController workcon = Get.put(WorkoutController());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -687,13 +685,10 @@ class HomeScreen extends StatelessWidget {
                     imagePath: workout.image ?? ImageAssets.img_12,
                     isFavorite: workout.isFavorite,
                     onFavoriteToggle: () => controller.toggleFavorite(
-                      contentType: 'workout',
+                      contentType: 'userworkout',
                       id: workout.id,
                     ),
-                    onTap: () => Get.to(
-                      ExerciseDetailsScreen(),
-                      transition: Transition.rightToLeft,
-                    ),
+                    onTap: () => workcon.loadWorkoutDetail(workout.id),
                   ),
                 );
               },
@@ -743,23 +738,37 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         SizedBox(height: 16.h),
-        SizedBox(
-          height: 240.h,
-          child: controller.articles.isEmpty
-              ? Center(
-                  child: Text(
-                    "No articles available",
-                    style: TextStyle(color: AppColor.gray9CA3AF),
+        Obx(() {
+          if (controller.articles.isEmpty) {
+            return SizedBox(
+              height: 240.h,
+              child: Center(
+                child: Text(
+                  "No articles available",
+                  style: TextStyle(color: AppColor.gray9CA3AF),
+                ),
+              ),
+            );
+          }
+          return SizedBox(
+            height: 240.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              itemCount: controller.articles.length,
+              separatorBuilder: (_, __) => SizedBox(width: 16.w),
+              itemBuilder: (context, index) {
+                final article = controller.articles[index];
+                return GestureDetector(
+                  onTap: () => Get.to(
+                    () => const ArticleDetailPage(),
+                    arguments: article.id, // Only ID needed!
+                    transition: Transition.rightToLeft,
                   ),
-                )
-              : ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  itemCount: controller.articles.length,
-                  separatorBuilder: (_, __) => SizedBox(width: 16.w),
-                  itemBuilder: (context, index) {
-                    final article = controller.articles[index];
-                    return Column(
+                  child: SizedBox(
+                    width: 160.w,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Stack(
                           alignment: Alignment.center,
@@ -823,10 +832,13 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                    );
-                  },
-                ),
-        ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          );
+        }),
       ],
     );
   }

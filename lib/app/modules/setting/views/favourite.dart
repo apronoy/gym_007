@@ -10,6 +10,8 @@ import '../../../constants/appconstants.dart';
 import '../../../res/colors/colors.dart';
 import '../../../res/fonts/textstyle.dart';
 import '../controller/favouritecontroller.dart';
+import '../../home/controllers/homecontroller.dart';
+import '../../home/views/articledetails.dart';
 import '../widgets/trainnigstep.dart';
 
 class Favourite extends StatelessWidget {
@@ -127,9 +129,40 @@ class Favourite extends StatelessWidget {
                     imagePath: imageUrl,
                     isVideo: !obj.isArticle,
                     type: obj.isArticle ? 'Article' : 'Video',
+                    isFavorite: true, // It's in the favorites list
+                    onFavoriteToggle: () async {
+                      // We can use the same toggle logic if we have access to it, 
+                      // or implement it here. Let's use the HomeController toggle 
+                      // if possible, or just call the service.
+                      // Since HomeController is already put in HomeScreen, we can find it.
+                      try {
+                        final homeController = Get.find<HomeController>();
+                        await homeController.toggleFavorite(
+                          contentType: obj.isArticle ? 'article' : 'userworkout',
+                          id: obj.id,
+                        );
+                        // Refresh the favorites list
+                        controller.fetchFavorites();
+                      } catch (e) {
+                         // fallback to controller's own logic if home controller not found
+                         // or just call fetchFavorites if the toggle happened elsewhere
+                         controller.fetchFavorites();
+                      }
+                    },
                     subtitle: obj.isArticle
                         ? _safePreview(obj.content)
                         : (obj.description ?? "No description"),
+                    onTap: () {
+                      if (obj.isArticle) {
+                        Get.to(
+                          () => const ArticleDetailPage(),
+                          arguments: obj.id,
+                          transition: Transition.rightToLeft,
+                        );
+                      } else {
+                        // Handle workout tap if needed
+                      }
+                    },
                   );
                 },
               );

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/instance_manager.dart';
+import 'package:kenzeno/app/modules/home/controllers/homecontroller.dart';
+import 'package:kenzeno/app/modules/home/models/article.dart';
 import '../../../res/colors/colors.dart';
 import '../../../res/fonts/textstyle.dart';
 import '../../../res/assets/asset.dart';
@@ -139,6 +142,7 @@ class TrainingCardWidget extends StatelessWidget {
   }
 
   Widget _buildImageSection(BuildContext context) {
+    final controler = Get.find<HomeController>();
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -157,8 +161,8 @@ class TrainingCardWidget extends StatelessWidget {
               image: imagePath.isEmpty
                   ? const AssetImage(ImageAssets.img_3) as ImageProvider
                   : (imagePath.startsWith('http')
-                      ? NetworkImage(imagePath)
-                      : AssetImage(imagePath) as ImageProvider),
+                        ? NetworkImage(imagePath)
+                        : AssetImage(imagePath) as ImageProvider),
               fit: BoxFit.cover,
             ),
           ),

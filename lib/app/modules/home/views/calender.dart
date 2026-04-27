@@ -17,8 +17,6 @@ import '../../nutrition/model/nutrion_home.dart';
 import '../../setting/views/profile.dart';
 import '../controllers/calender_controller.dart';
 import 'package:toastification/toastification.dart';
-import 'package:kenzeno/app/res/fonts/textstyle.dart';
-import 'package:kenzeno/app/res/colors/colors.dart';
 
 import 'notification.dart';
 
@@ -432,7 +430,7 @@ class FitTrackerView extends StatelessWidget {
     );
   }
 
-  void _showPasswordDialog(BuildContext context) {
+  void _showPasswordPopup(BuildContext context, GalleryController controller) {
     final ctrl = TextEditingController();
     Get.defaultDialog(
       backgroundColor: AppColor.gray1F2937,
@@ -443,7 +441,7 @@ class FitTrackerView extends StatelessWidget {
           const Icon(Icons.lock, color: AppColor.customPurple, size: 60),
           const SizedBox(height: 10),
           Text(
-            'Enter Password',
+            'Enter Gallery Password',
             style: AppTextStyles.poppinsBold.copyWith(
               color: AppColor.white,
               fontSize: 18.sp,
@@ -455,9 +453,9 @@ class FitTrackerView extends StatelessWidget {
             child: TextField(
               controller: ctrl,
               obscureText: true,
-              keyboardType: TextInputType.number,
+              style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Password',
+                hintText: 'Login Password',
                 hintStyle: TextStyle(color: AppColor.gray9CA3AF),
                 enabledBorder: OutlineInputBorder(
                   borderSide: BorderSide(color: AppColor.gray9CA3AF),
@@ -474,10 +472,15 @@ class FitTrackerView extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColor.customPurple,
+              minimumSize: Size(150.w, 45.h),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r),
+              ),
             ),
             onPressed: () {
-              if (ctrl.text == '1234') {
+              if (controller.verifyPassword(ctrl.text)) {
                 Get.back();
+                controller.fetchGalleryImages();
                 Get.to(
                   () => ProgressGalleryPage(),
                   transition: Transition.rightToLeft,
@@ -489,13 +492,13 @@ class FitTrackerView extends StatelessWidget {
                   primaryColor: Colors.red,
                   foregroundColor: Colors.white,
                   title: Text(
-                    'Error',
+                    'Wrong Password',
                     style: AppTextStyles.poppinsBold.copyWith(
                       color: Colors.white,
                     ),
                   ),
                   description: Text(
-                    'Incorrect password',
+                    'Please enter your login password',
                     style: AppTextStyles.poppinsRegular.copyWith(
                       color: Colors.white,
                     ),
@@ -508,7 +511,7 @@ class FitTrackerView extends StatelessWidget {
               }
             },
             child: Text(
-              'Submit',
+              'Confirm',
               style: AppTextStyles.poppinsBold.copyWith(color: AppColor.white),
             ),
           ),
@@ -852,10 +855,7 @@ class FitTrackerView extends StatelessWidget {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => Get.to(
-                      () => ProgressGalleryPage(),
-                      transition: Transition.rightToLeft,
-                    ),
+                    onTap: () => _showPasswordPopup(context, controller),
                     child: Text(
                       'View All',
                       style: AppTextStyles.poppinsSemiBold.copyWith(
@@ -867,6 +867,7 @@ class FitTrackerView extends StatelessWidget {
                 ],
               ),
             ),
+            // ... truncated (just for search path context)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -885,7 +886,7 @@ class FitTrackerView extends StatelessWidget {
             ),
 
             SizedBox(height: 20.h),
-            _buildComparisonCard(),
+            // _buildComparisonCard(),
             _buildTakePhotoButton(),
             SizedBox(height: 40.h),
           ],

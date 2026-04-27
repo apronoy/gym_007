@@ -88,9 +88,8 @@ class CoachPage extends StatelessWidget {
                       };
 
                       return TrainerCard(
+                        coach: coach,
                         imagePath: imagePath,
-                        name: coach.name,
-                        subtitle: coach.behavior,
                       );
                     },
                   );

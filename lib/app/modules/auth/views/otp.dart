@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:kenzeno/app/modules/auth/views/passconfirmation.dart';
+import 'package:kenzeno/app/modules/setting/views/updatePassword.dart';
 import 'package:kenzeno/app/widgets/backbutton_widget.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -110,10 +111,16 @@ class OtpVerification extends StatelessWidget {
                         Obx(
                           () => CustomButton(
                             onPress: () async {
-                              controller.activateAccount(
-                                otpController.text.trim(),
-                              );
-                              Get.to(Passconfirmation());
+                              if (fromPage == "forgotpass") {
+                                Get.to(Updatepassword(
+                                  email: email,
+                                  otp: otpController.text.trim(),
+                                ));
+                              } else {
+                                controller.activateAccount(
+                                  otpController.text.trim(),
+                                );
+                              }
                             },
                             title: 'Verify',
                             height: 40.h,

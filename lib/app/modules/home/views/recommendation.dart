@@ -1,14 +1,13 @@
 // lib/app/modules/workout/views/recommendation.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:kenzeno/app/modules/home/controllers/homecontroller.dart';
+import 'package:kenzeno/app/modules/workout/controllers/workoutcontroller.dart';
 import '../../../res/colors/colors.dart';
 import '../../../res/fonts/textstyle.dart';
 import '../../../res/assets/asset.dart';
 import '../../../widgets/backbutton_widget.dart';
-import '../../../widgets/daytrainningcard.dart';
 import '../../../widgets/workoutcard.dart';
 
 class Recommendation extends StatelessWidget {
@@ -17,6 +16,7 @@ class Recommendation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HomeController>(); // Connects to backend
+    final WorkoutController workControler = Get.put(WorkoutController());
 
     return Scaffold(
       appBar: AppBar(
@@ -84,6 +84,12 @@ class Recommendation extends StatelessWidget {
                       duration: workout.estimatedDuration,
                       exercises: "${workout.exerciseCount} exercises",
                       imagePath: workout.image ?? ImageAssets.img_12,
+                      isFavorite: workout.isFavorite,
+                      onFavoriteToggle: () => controller.toggleFavorite(
+                        contentType: 'userworkout',
+                        id: workout.id,
+                      ),
+                      onTap: () => workControler.loadWorkoutDetail(workout.id),
                     ),
                   );
                 },
